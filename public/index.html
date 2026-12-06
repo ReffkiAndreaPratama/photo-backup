@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f3efe6">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Photo Backup</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wordmark"><span class="led on"></span>PHOTO<span class="dim">/BACKUP</span></div>
+    <span class="clock" id="clock">--:--</span>
+  </header>
+
+  <main class="wrap">
+    <section class="panel">
+      <h2 class="section-label">Kirim Foto HP → PC</h2>
+      <div class="dropzone" id="dropzone">
+        <div class="drop-icon">⇪</div>
+        <p>Seret foto ke sini, atau <label class="link" for="fileInput">pilih dari galeri</label></p>
+        <p class="hint">Duplikat otomatis dilewati (cek hash) · disimpan per bulan</p>
+        <input type="file" id="fileInput" accept="image/*,video/*" multiple hidden>
+      </div>
+      <div class="upload-list" id="uploadList"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2 class="section-label">Tersimpan di PC</h2>
+        <button class="btn btn-small btn-ghost" id="refreshStatsBtn">Muat ulang</button>
+      </div>
+      <div class="stats" id="stats"><p class="empty">Memuat…</p></div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <script src="/js/app.js"></script>
+</body>
+</html>
