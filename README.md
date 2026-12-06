@@ -1,21 +1,33 @@
 # Photo Backup
 
-Backup foto dari HP ke PC lewat Wi-Fi rumah - tanpa cloud, tanpa aplikasi di HP.
-Buka halaman dari HP, pilih/drag foto, dan file tersimpan rapi per bulan di PC.
-Duplikat otomatis dilewati dengan cek hash SHA-256.
+**Back up photos from your phone to the PC over home Wi-Fi - no cloud, no app on the phone.**
 
-## Menjalankan
+Open the page from the phone, pick or drag photos, and the files are stored per month on
+the PC. Duplicates are skipped automatically with a SHA-256 hash check.
+
+![Platform: Windows 10/11](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6)
+![PowerShell 5.1+](https://img.shields.io/badge/PowerShell-5.1%2B-5391FE)
+![Dependencies: none](https://img.shields.io/badge/dependencies-none-success)
+![License: MIT](https://img.shields.io/badge/license-MIT-green)
+
+## Run
 
 ```powershell
 .\Start-PhotoBackup.bat
-# atau
+# or
 powershell -ExecutionPolicy Bypass -File .\Start-PhotoBackup.ps1
 ```
 
-Di HP (Wi-Fi sama): buka `http://IP-PC:8748/`.
-Jika HP tidak bisa terhubung: jalankan sekali sebagai Admin dengan `-FirewallRule`.
+On the phone (same Wi-Fi): open `http://PC-IP:8748/`.
+If the phone cannot connect, run once as Administrator with `-FirewallRule`.
 
-## Penyimpanan
+| Option | Meaning |
+| --- | --- |
+| `-Port 8749` | Use another port (default `8748`). |
+| `-NoBrowser` | Do not open the browser on start. |
+| `-FirewallRule` | Add an inbound firewall rule (needs Administrator). |
+
+## Storage
 
 ```
 photos/
@@ -23,42 +35,51 @@ photos/
     IMG_001.jpg
   2026-01/
     VID_1.mp4
-  .hashes.json        (indeks hash untuk deteksi duplikat)
+  .hashes.json        (hash index for duplicate detection)
 ```
 
-Folder bulan diambil dari tanggal file (last modified dari HP).
+The month folder comes from the file date (last modified from the phone); files without a
+date go to the current month. Unsafe characters in file names are replaced, and an existing
+name with different content gets a ` (1)` suffix instead of being overwritten.
 
 ## API
 
-| Endpoint | Method | Keterangan |
+| Endpoint | Method | Description |
 | --- | --- | --- |
-| `/api/photos?name=<nama>&date=<yyyy-mm-dd>` | PUT | unggah file (body biner) |
-| `/api/stats` | GET | jumlah & ukuran per bulan |
-| `/api/info` | GET | IP & port server |
+| `/api/photos?name=<name>&date=<yyyy-mm-dd>` | PUT | Upload a file (binary body) |
+| `/api/stats` | GET | Count and size per month |
+| `/api/info` | GET | Server IP and port |
 
-## Otomatis begitu HP masuk Wi-Fi?
+## Automatic upload when the phone joins Wi-Fi?
 
-Browser modern tidak mengizinkan unggah file tanpa interaksi, jadi skenario yang
-paling praktis:
+Modern browsers do not allow file uploads without user interaction, so the practical options are:
 
-1. **Manual (paling mudah):** tambahkan halaman ini ke Home Screen HP, buka,
-   pilih beberapa foto sekaligus dari galeri.
-2. **Semi-otomatis (Tasker / MacroDroid):** buat profil "Wi-Fi terhubung ke SSID
-   rumah" lalu aksi "Buka URL" `http://IP-PC:8748/` - halaman langsung tampil
-   begitu HP masuk Wi-Fi.
-3. **Sepenuhnya otomatis (aplikasi pihak ketiga):** aplikasi seperti FolderSync
-   di Android bisa menyalin folder DCIM ke folder PC lewat SMB/WebDAV begitu Wi-Fi
-   tersambung - PC hanya perlu folder share biasa.
+1. **Manual (simplest):** add the page to the phone home screen, open it, select several
+   photos from the gallery.
+2. **Semi-automatic (Tasker / MacroDroid):** profile "Wi-Fi connected to home SSID" with an
+   action "open URL" `http://PC-IP:8748/` - the page appears as soon as the phone is home.
+3. **Fully automatic (third-party app):** apps like FolderSync on Android can copy the DCIM
+   folder to a PC folder over SMB/WebDAV - the PC only needs a normal shared folder.
 
-## Sudah diuji
+## Self test
 
-Di PC: unggah 2 file + 1 video - tersimpan ke folder bulan yang benar (2025-11,
-2026-01), file berisi sama dilewati sebagai duplikat, `/api/stats` melaporkan
-2 file/5 KB. UI: simulasi drop dari browser - satu tersimpan, satu duplikat
-dilewati, statistik naik 2 -> 3 file.
+```powershell
+powershell -ExecutionPolicy Bypass -File .\Test-PhotoBackup.ps1
+```
 
-## Batasan
+Runs on a temporary copy of the repo and starts the server on a free port. It checks the
+static UI, month-folder placement from the date, duplicate skipping, keeping both versions
+when a name repeats with different content, unsafe name cleanup, per-month statistics and
+`404` handling. No phone or network is needed.
 
-- Hanya foto/video yang dipilih dari HP - tidak ada akses otomatis ke galeri.
-- Tidak ada autentikasi - pakai di LAN rumah yang terpercaya.
-- Ukuran file dibatasi oleh memori PC (bukan streaming penuh ke disk? sudah streaming per 64 KB ke disk).
+## Limitations
+
+- Only photos/videos selected on the phone - no automatic gallery access.
+- No authentication - use it on a trusted home LAN.
+- File size is limited by PC memory? No: uploads are streamed to disk in 64 KB chunks.
+
+## License
+
+[MIT](LICENSE) © Reffki Andrea Pratama
+
+Bahasa Indonesia: [README.id.md](README.id.md)

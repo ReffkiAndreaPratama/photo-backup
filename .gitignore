@@ -1,2 +1,6 @@
+# runtime data
 photos/
+*.log
+
+# OS
 Thumbs.db
